@@ -1,121 +1,355 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:spend_wise/screens/expense_screen.dart';
+import 'package:spend_wise/screens/todo_screen.dart';
+import 'package:spend_wise/screens/dashboard_screen.dart';
+import 'package:spend_wise/models/expense.dart';
+import 'package:spend_wise/models/todo.dart';
+import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const SpendWiseApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  // This widget is the root of your application.
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
-    );
-  }
-}
-
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
+class SpendWiseApp extends StatefulWidget {
+  const SpendWiseApp({super.key});
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  State<SpendWiseApp> createState() => _SpendWiseAppState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
+class _SpendWiseAppState extends State<SpendWiseApp> {
+  ThemeMode _themeMode = ThemeMode.light;
 
-  void _incrementCounter() {
+  void _toggleTheme() {
     setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
+      _themeMode = _themeMode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
-    return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
+    const greenSeed = Color(0xFF2E7D32);
+    const darkGreenBg = Color(0xFF0D2310); // Very dark green, not black
+
+    return MaterialApp(
+      title: 'SpendWise',
+      debugShowCheckedModeBanner: false,
+      themeMode: _themeMode,
+
+      theme: ThemeData(
+        useMaterial3: true,
+        brightness: Brightness.light,
+        fontFamily: GoogleFonts.quicksand().fontFamily,
+        colorSchemeSeed: greenSeed,
+        scaffoldBackgroundColor: Colors.white,
+        appBarTheme: const AppBarTheme(
+          centerTitle: false,
+          backgroundColor: greenSeed,
+          foregroundColor: Colors.white,
+          elevation: 0,
+        ),
+        bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+          backgroundColor: Colors.white,
+          selectedItemColor: greenSeed,
+          unselectedItemColor: Colors.grey,
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            backgroundColor: greenSeed,
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(30),
+            ),
+          ),
+        ),
       ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+
+      darkTheme: ThemeData(
+        useMaterial3: true,
+        brightness: Brightness.dark,
+        fontFamily: GoogleFonts.quicksand().fontFamily,
+        colorSchemeSeed: greenSeed,
+        scaffoldBackgroundColor: darkGreenBg,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: greenSeed,
+          brightness: Brightness.dark,
+          surface: const Color(0xFF153118),
+        ),
+        appBarTheme: const AppBarTheme(
+          centerTitle: false,
+          backgroundColor: Color(0xFF153118),
+          foregroundColor: Colors.white,
+          elevation: 0,
+        ),
+        bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+          backgroundColor: Color(0xFF153118),
+          selectedItemColor: Colors.greenAccent,
+          unselectedItemColor: Colors.grey,
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            backgroundColor: greenSeed,
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(30),
+            ),
+          ),
+        ),
+      ),
+
+      home: SpendWiseHome(
+        onThemeToggle: _toggleTheme,
+        isDarkMode: _themeMode == ThemeMode.dark,
+      ),
+    );
+  }
+}
+
+class SpendWiseHome extends StatefulWidget {
+  final VoidCallback onThemeToggle;
+  final bool isDarkMode;
+
+  const SpendWiseHome({
+    super.key,
+    required this.onThemeToggle,
+    required this.isDarkMode,
+  });
+
+  @override
+  State<SpendWiseHome> createState() => _SpendWiseHomeState();
+}
+
+class _SpendWiseHomeState extends State<SpendWiseHome> {
+  static const String _expensesKey = 'spendwise_expenses';
+  static const String _todosKey = 'spendwise_todos';
+  int _selectedTab = 0;
+
+  final List<Expense> _expenses = <Expense>[];
+  final List<Todo> _todos = <Todo>[];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedData();
+  }
+
+  Future<void> _loadSavedData() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+
+    final List<String> savedExpenses = prefs.getStringList(_expensesKey) ?? <String>[];
+    final List<String> savedTodos = prefs.getStringList(_todosKey) ?? <String>[];
+
+    final List<Expense> parsedExpenses = savedExpenses.map((String item) {
+      final dynamic decoded = jsonDecode(item);
+      return Expense.fromJson(decoded is Map<String, dynamic> ? decoded : <String, dynamic>{});
+    }).toList();
+
+    final List<Todo> parsedTodos = savedTodos.map((String item) {
+      final dynamic decoded = jsonDecode(item);
+      return Todo.fromJson(decoded is Map<String, dynamic> ? decoded : <String, dynamic>{});
+    }).toList();
+
+    if (!mounted) return;
+
+    setState(() {
+      _expenses
+        ..clear()
+        ..addAll(parsedExpenses)
+        ..sort((Expense a, Expense b) => b.date.compareTo(a.date));
+
+      _todos
+        ..clear()
+        ..addAll(parsedTodos)
+        ..sort((Todo a, Todo b) {
+          if (a.isDone != b.isDone) {
+            return a.isDone ? 1 : -1;
+          }
+          return b.createdAt.compareTo(a.createdAt);
+        });
+    });
+  }
+
+  Future<void> _saveData() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final List<String> expenseJson = _expenses.map((Expense item) => jsonEncode(item.toJson())).toList();
+    final List<String> todoJson = _todos.map((Todo item) => jsonEncode(item.toJson())).toList();
+    await prefs.setStringList(_expensesKey, expenseJson);
+    await prefs.setStringList(_todosKey, todoJson);
+  }
+
+  void _openDashboard() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DashboardScreen(
+          expenses: _expenses,
+          todos: _todos,
+        ),
+      ),
+    );
+  }
+
+  void _addExpense(Expense expense) {
+    setState(() {
+      _expenses.add(expense);
+      _expenses.sort((Expense a, Expense b) => b.date.compareTo(a.date));
+    });
+    _saveData();
+  }
+
+  void _deleteExpense(int index) {
+    setState(() {
+      _expenses.removeAt(index);
+    });
+    _saveData();
+  }
+
+  void _addTodo(String title) {
+    setState(() {
+      _todos.add(Todo(title: title, createdAt: DateTime.now()));
+    });
+    _saveData();
+  }
+
+  void _deleteTodo(int index) {
+    setState(() {
+      _todos.removeAt(index);
+    });
+    _saveData();
+  }
+
+  void _toggleTodo(int index) {
+    final bool isNowDone = !_todos[index].isDone;
+    setState(() {
+      _todos[index].isDone = isNowDone;
+    });
+    _saveData();
+
+    if (isNowDone) {
+      _showCongratulationDialog();
+    }
+  }
+
+  void _showCongratulationDialog() {
+    showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      builder: (BuildContext context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Great Job!',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF2E7D32),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(15),
+                  child: Image.network(
+                    'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJndXhscHJ3Znd6amx6eXo1eXp6eXo1eXp6eXo1eXp6eXo1ZSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3o7abKhOpuMcmLjdcI/giphy.gif',
+                    height: 150,
+                    width: 150,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => const Icon(
+                      Icons.stars,
+                      size: 100,
+                      color: Colors.amber,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Task Completed Successfully!',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 18),
+                ),
+                const SizedBox(height: 20),
+                FilledButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Awesome!'),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final List<String> titles = <String>['Expenses', 'Todo List'];
+
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            titles[_selectedTab],
+            style: const TextStyle(
+              fontSize: 32,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+          actions: [
+            IconButton(
+              onPressed: widget.onThemeToggle,
+              icon: Icon(
+                widget.isDarkMode ? Icons.nightlight_round : Icons.wb_sunny_outlined,
+              ),
+              tooltip: 'Toggle Theme',
+            ),
+            IconButton(
+              onPressed: _openDashboard,
+              icon: const Icon(Icons.dashboard_outlined),
+              tooltip: 'Open dashboard',
             ),
           ],
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+        body: _selectedTab == 0
+            ? ExpenseScreen(
+                expenses: _expenses,
+                onAddExpense: _addExpense,
+                onDeleteExpense: _deleteExpense,
+              )
+            : TodoScreen(
+                todos: _todos,
+                onAddTodo: _addTodo,
+                onToggleTodo: _toggleTodo,
+                onDeleteTodo: _deleteTodo,
+              ),
+        bottomNavigationBar: BottomNavigationBar(
+          currentIndex: _selectedTab,
+          onTap: (int index) {
+            setState(() {
+              _selectedTab = index;
+            });
+          },
+          items: const <BottomNavigationBarItem>[
+            BottomNavigationBarItem(
+              icon: Icon(Icons.account_balance_wallet_outlined),
+              label: 'Expenses',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.checklist_outlined),
+              label: 'Todo',
+            ),
+          ],
+        ),
       ),
     );
   }
